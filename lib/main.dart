@@ -29,13 +29,22 @@ class MyHomePage extends StatefulWidget {
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+class _MyHomePageState extends State<MyHomePage> with TickerProviderStateMixin {
+  // Using `late final` for lazy initialization. See
+  // https://dart.dev/null-safety/understanding-null-safety#lazy-initialization.
+  late final AnimationController _controller = AnimationController(
+    duration: const Duration(seconds: 2),
+    vsync: this,
+  )..repeat(reverse: true);
+  late final Animation<AlignmentGeometry> _animation = Tween<AlignmentGeometry>(
+    begin: Alignment.bottomLeft,
+    end: Alignment.center,
+  ).animate(CurvedAnimation(parent: _controller, curve: Curves.decelerate));
 
-  void _incrementCounter() {
-    setState(() {
-      _counter++;
-    });
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   @override
@@ -46,16 +55,13 @@ class _MyHomePageState extends State<MyHomePage> {
 
         title: Text(widget.title),
       ),
-      body: Center(
-        child: Semantics(
-          readOnly: true,
-          label: 'dcvfdsgcx zvxzecvxc cv',
-          
-          child: Row(
-            children: <Widget>[
-              Checkbox(value: true, onChanged: (bool? value) {}),
-              const Text('Settings'),
-            ],
+      body: ColoredBox(
+        color: Colors.white,
+        child: AlignTransition(
+          alignment: _animation,
+          child: const Padding(
+            padding: EdgeInsets.all(8.0),
+            child: FlutterLogo(size: 150.0),
           ),
         ),
       ),
